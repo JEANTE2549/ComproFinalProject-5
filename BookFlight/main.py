@@ -1,6 +1,7 @@
 import csv
-import airport
+import air
 
+'''
 def register():
     attemp = 3
     Pattemp = 3
@@ -14,12 +15,16 @@ def register():
         if usernameInput in usernameExist:
             print(f'username already in use, please try another.\n{attemp} attemp left.')
             attemp -= 1
+            if attemp == 0:
+                contactAdmin()
         else:
             while Pattemp > 0:
                 passwordInput = input('Enter passsword: ')
                 if len(passwordInput) < 4:
                     print('Password lenght under 4 characters. \nUse stronger password.')
                     Pattemp -= 1
+                    if Pattemp == 0:
+                        contactAdmin()
                 else:
                     userInput = [usernameInput, passwordInput]
                     with open('userInform.csv','a',newline='') as Afile:
@@ -27,6 +32,39 @@ def register():
                         csv_append.writerows([userInput])
                     break
             break
+'''
+
+def register():
+    users = {}
+    with open("userInform.csv", "r", newline='', encoding='utf-8') as f:
+        reader = csv.reader(f)
+        for row in reader:
+            if len(row) == 2:
+                gmail, password = row
+                users[gmail] = password
+
+    register_attempt = 3
+    print("=== REGISTER SYSTEM ===")
+    while register_attempt > 0:
+        gmail = input("Enter Gmail: ")
+        if gmail in users:
+            print("!Gmail already in use!")
+            register_attempt -= 1
+            print(f"เหลือโอกาสอีก {register_attempt} ครั้ง\n")
+            continue
+        password = input("Enter Password (ต้องมากกว่า 12 ตัว): ")
+        if len(password) <= 12:
+            print("Password must be more than 12 characters\n")
+            continue
+        users[gmail] = password
+        with open("userInform.csv", "w", newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            for gmail, password in users.items():
+                writer.writerow([gmail, password])
+        print("Register Success")
+        print(f"Welcome, {gmail}")
+        return
+    contactAdmin()
 
 def login():
     attemp = 3
@@ -36,21 +74,27 @@ def login():
             usernameInput = input('Enter username: ')
             passwordInput = input('Enter password: ')
             userInput = [usernameInput,passwordInput]
-            if userInput in csv_reader :
+            if userInput in csv_reader:
                 print('login.')
                 mainPage(usernameInput)
                 break
             else:
                 print(f'wrong username or password.\n{attemp} attemp left.')
                 attemp -= 1
+                if attemp == 0:
+                    contactAdmin()
+                    
+def contactAdmin():
+    print('Please wait for admin to answer.')
 
 def mainPage(username):
-    print(f'you are in main page {username}.\nWhat you want boss.')
+    print(f'you are in main page {username}.')
     status = int(input('Booked Flight(0)/ Review Ticket(1)/ Logout(2): '))
+    page = air.Bin(username)
     if status == 0:
-        airport.bookedFlight(username)
+        page.bookedFlight()
     elif status == 1:
-        airport.reviewTicket(username)
+        page.reviewTicket()
     else:
         print('Logout.')
 
