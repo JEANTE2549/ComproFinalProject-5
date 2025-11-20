@@ -1,7 +1,6 @@
 import csv
 import air
 
-'''
 def register():
     attemp = 3
     Pattemp = 3
@@ -32,8 +31,8 @@ def register():
                         csv_append.writerows([userInput])
                     break
             break
-'''
 
+'''
 def register():
     users = {}
     with open("userInform.csv", "r", newline='', encoding='utf-8') as f:
@@ -65,16 +64,18 @@ def register():
         print(f"Welcome, {gmail}")
         return
     contactAdmin()
+'''
 
 def login():
     attemp = 3
     with open('userInform.csv','r') as Rfile:
         csv_reader = csv.reader(Rfile)
+        user_data = list(csv_reader)
         while attemp > 0:
             usernameInput = input('Enter username: ')
             passwordInput = input('Enter password: ')
             userInput = [usernameInput,passwordInput]
-            if userInput in csv_reader:
+            if userInput in user_data:
                 print('login.')
                 mainPage(usernameInput)
                 break
@@ -83,7 +84,7 @@ def login():
                 attemp -= 1
                 if attemp == 0:
                     contactAdmin()
-                    
+
 def contactAdmin():
     print('Please wait for admin to answer.')
 
